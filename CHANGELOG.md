@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## [0.8.9] — 2026-12-08
+
 ### Fixed
+- qmd-engine 2.7.5: the embedding checks stay cheap on a large store. On a phone's wiki the pending-embedding check took up to 12.7 s and the vector cleanup up to 67.7 s; now about 0.1 s, after a one-time rebuild of a churned vector index.
 - A search by meaning (`searchWiki`, `wiki_query`) no longer reads the store's status first: its pending-embedding check read the whole vector index on every query (up to 12.7 s on a phone's wiki). `searchVec` answers nothing by itself, before embedding the query, when the store has no vector index.
 
 ## [0.8.8] — 2026-10-19
