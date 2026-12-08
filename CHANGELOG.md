@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- A search by meaning (`searchWiki`, `wiki_query`) no longer reads the store's status first: its pending-embedding check read the whole vector index on every query (up to 12.7 s on a phone's wiki). `searchVec` answers nothing by itself, before embedding the query, when the store has no vector index.
+
 ## [0.8.8] — 2026-10-19
 
 ### Added

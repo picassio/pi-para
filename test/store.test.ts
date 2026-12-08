@@ -245,6 +245,29 @@ describe("store", () => {
       }
     });
 
+    it("searches by meaning without the store's status, whose pending-embedding check reads the whole index", async () => {
+      let statusCalls = 0;
+      const fakeStore = {
+        searchLex: async () => [],
+        getStatus: async () => {
+          statusCalls++;
+          return { hasVectorIndex: true, needsEmbedding: 0 };
+        },
+        internal: {
+          llm: { embedModelName: "embed-model" },
+          searchVec: async () => [{
+            displayPath: "wiki/resources/meaning.md",
+            title: "Meaning",
+            body: "---\ntitle: Meaning\n---\n# Meaning\n\nFound by meaning.",
+            score: 0.9,
+          }],
+        },
+      };
+      const results = await searchWiki(fakeStore as any, "what it means", {});
+      expect(results.map((r) => r.page.slug)).toEqual(["meaning"]);
+      expect(statusCalls).toBe(0);
+    });
+
     it("returns empty array for no matches", async () => {
       store = await openStore(wikiDir);
       const results = await searchWiki(store, "xyznonexistent", {});

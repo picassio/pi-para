@@ -357,10 +357,11 @@ async function mergeLexAndVectorResults(
 ): Promise<RawQmdSearchResult[]> {
   let vecResults: RawQmdSearchResult[] = [];
   try {
-    const status = await store.getStatus();
+    // No getStatus() first: its pending-embedding check reads the whole index on each query. searchVec answers
+    // [] by itself, before embedding the query, when the store has no vector index.
     const llm = (store.internal as unknown as { llm?: unknown }).llm;
     const embedModel = (llm as { embedModelName?: string } | undefined)?.embedModelName;
-    if (status.hasVectorIndex && llm && embedModel) {
+    if (llm && embedModel) {
       const vectorAttempt = await captureQmdEmbedErrors(
         () => store.internal.searchVec(query, embedModel, limit, "wiki", llm as any) as Promise<RawQmdSearchResult[]>,
       );
